@@ -1,0 +1,32 @@
+# CouchDB settings for Obsidian Self-hosted LiveSync (vrtmrz docs profile),
+# mounted into /opt/couchdb/etc/local.d/. Values verified against couchdb:3.5.3.
+# The entrypoint appends the admin credentials to docker.ini in the same
+# directory on every boot, so they never live in this ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: couchdb-livesync-config
+data:
+  20-livesync.ini: |
+    [couchdb]
+    ; Single node: create the system databases at first boot.
+    single_node = true
+    ; Ceiling for one document (notes with inline images get large).
+    max_document_size = 50000000
+
+    [chttpd]
+    ; Every request must carry credentials.
+    require_valid_user = true
+    ; 4 GB request ceiling so bulk attachments are not rejected.
+    max_http_request_size = 4294967296
+
+    [httpd]
+    enable_cors = true
+
+    [cors]
+    ; Desktop is app://obsidian.md, mobile is capacitor://localhost.
+    origins = app://obsidian.md,capacitor://localhost,http://localhost
+    credentials = true
+    headers = accept, authorization, content-type, origin, referer
+    methods = GET, PUT, POST, HEAD, DELETE
+    max_age = 3600

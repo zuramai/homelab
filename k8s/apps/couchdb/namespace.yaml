@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: couchdb
+  annotations:
+    # Never prune: the couchdb-admin Secret is created outside GitOps.
+    argocd.argoproj.io/sync-options: Prune=false

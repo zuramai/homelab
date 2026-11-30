@@ -13,6 +13,7 @@ docker/            Docker Compose apps (one directory per app)
   vaultwarden/     password manager
 k8s/
   apps/            GitOps manifests, one Application per directory
+    couchdb/        Obsidian LiveSync database (tailnet only)
     databases/     postgres + mongo (StatefulSets, tailnet exposure)
     headlamp/      Headlamp UI (tailnet only)
     immich/        photo + video library (T7 SSD, tailnet only)
@@ -111,6 +112,21 @@ the T7 is ext4. The dataset lives in `/srv/t7/opencloud/{data,config}` on
 `hostPath` PVs of type `Directory`. Admin user is `admin`; the password is
 `OPENCLOUD_ADMIN_PW` in `secrets/k8s-bootstrap.env`. WebDAV basic auth is
 enabled, so `rclone`/`curl` can upload without the browser OIDC flow.
+
+### CouchDB
+
+Obsidian Self-hosted LiveSync database at
+`https://couchdb.starling-tilapia.ts.net` — tailnet only, so notes sync just
+One `couchdb:3.5.3` StatefulSet with a
+10 GiB local-path volume; the LiveSync profile (`require_valid_user`, CORS
+for `app://obsidian.md` / `capacitor://localhost`, 4 GB request ceiling,
+`single_node`) is a ConfigMap mounted into `/opt/couchdb/etc/local.d/`.
+
+Admin user is `admin`; the password is `COUCHDB_ADMIN_PW` in
+`secrets/k8s-bootstrap.env` (host-created `couchdb-admin` Secret). In the
+plugin: CouchDB URI `https://couchdb.starling-tilapia.ts.net`, username
+`admin`, that password, database name e.g. `obsidiannotes` — the wizard
+creates the database, only server admins can.
 
 ### The T7 disk
 

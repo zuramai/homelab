@@ -1,0 +1,21 @@
+# Tailnet-only: https://couchdb.starling-tilapia.ts.net, certificate issued by
+# the Tailscale operator. No public Cloudflare hostname — this holds personal
+# notes. Obsidian devices reach it over Tailscale (MagicDNS + HTTPS).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: couchdb
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts: [couchdb]
+  rules:
+    - host: couchdb
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: couchdb
+                port: { number: 5984 }
